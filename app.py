@@ -16,10 +16,14 @@ basedir = os.path.abspath(os.path.dirname(__file__))
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-secret-key')
 
-# Database configuration
-db_path = os.path.join(basedir, "instance", "hiraa.db")
-os.makedirs(os.path.dirname(db_path), exist_ok=True)
-app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
+# Force /tmp for Vercel (read-only filesystem workaround)
+if os.environ.get('VERCEL'):
+    db_path = '/tmp/hiraa.db'
+else:
+    db_path = os.path.join(basedir, "instance", "hiraa.db")
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('SQLALCHEMY_DATABASE_URI', f'sqlite:///{db_path}')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 # Mail configuration (Gmail SMTP)
