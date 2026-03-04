@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @font-face {
+            font-family: 'Cairo';
+            src: url('{{ font_uri }}');
+        }
+
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+            color: #1c1e21;
+            line-height: 1.6;
+            font-size: 11pt;
+            background: #fff;
+            padding: 20mm;
+        }
+
+        .pdf-header {
+            text-align: center;
+            border-bottom: 3px solid #1a5e3a;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .logo {
+            height: 80px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 24pt;
+            color: #1a5e3a;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            font-size: 16pt;
+            color: #d4a843;
+            margin-bottom: 10px;
+        }
+
+        .tracking-box {
+            background: #0d3b1e;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .tracking-label {
+            font-size: 10pt;
+            color: #d4a843;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .tracking-id {
+            font-size: 20pt;
+            font-weight: 800;
+        }
+
+        .section-title {
+            background: #1a5e3a;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 13pt;
+            margin: 25px 0 15px 0;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-label {
+            font-weight: 700;
+            color: #1a5e3a;
+            width: 30%;
+        }
+
+        .data-value {
+            width: 70%;
+            text-align: left;
+        }
+
+        .pdf-footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #1a5e3a;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .footer-left {
+            width: 40%;
+        }
+
+        .footer-center,
+        .footer-right {
+            text-align: center;
+            width: 30%;
+        }
+
+        .stamp {
+            height: 90px;
+            opacity: 0.9;
+        }
+
+        .qr-code {
+            height: 90px;
+        }
+
+        .electronic-note {
+            text-align: center;
+            font-size: 8pt;
+            color: #888;
+            margin-top: 30px;
+            font-style: italic;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="pdf-header">
+        <img src="{{ logo_uri }}" alt="Logo" class="logo">
+        <h1>جمعية حراء</h1>
+        <h2>طلب الاستفادة من مائدة الإفطار</h2>
+    </div>
+
+    <div class="tracking-box">
+        <div class="tracking-label">رقم الطلب / Numéro de demande</div>
+        <div class="tracking-id">{{ req.tracking_id }}</div>
+    </div>
+
+    <div class="section-title">المعلومات الشخصية</div>
+    <div class="data-row">
+        <span class="data-label">الاسم الكامل:</span>
+        <span class="data-value">{{ req.last_name }} {{ req.first_name }}</span>
+    </div>
+    <div class="data-row">
+        <span class="data-label">رقم البطاقة الوطنية:</span>
+        <span class="data-value">{{ req.national_id }}</span>
+    </div>
+    <div class="data-row">
+        <span class="data-label">رقم الهاتف:</span>
+        <span class="data-value">{{ req.phone }}</span>
+    </div>
+
+    <div class="section-title">معلومات السكن</div>
+    <div class="data-row">
+        <span class="data-label">المدينة:</span>
+        <span class="data-value">{{ req.city }}</span>
+    </div>
+    <div class="data-row">
+        <span class="data-label">العنوان:</span>
+        <span class="data-value">{{ req.address }}</span>
+    </div>
+
+    <div class="section-title">المعلومات العائلية</div>
+    <div class="data-row">
+        <span class="data-label">عدد أفراد الأسرة:</span>
+        <span class="data-value">{{ req.family_members }}</span>
+    </div>
+    <div class="data-row">
+        <span class="data-label">الحالة الاجتماعية:</span>
+        <span class="data-value">{{ req.marital_status }}</span>
+    </div>
+
+    <footer class="pdf-footer">
+        <div class="footer-left">
+            <p style="margin-bottom: 5px;"><strong>التاريخ:</strong> {{ date }}</p>
+            <p><strong>رقم الطلب:</strong> {{ req.tracking_id }}</p>
+        </div>
+        <div class="footer-center">
+            <img src="{{ stamp_uri }}" class="stamp" alt="Stamp">
+        </div>
+        <div class="footer-right">
+            <img src="data:image/png;base64,{{ qr_code }}" class="qr-code" alt="QR Code">
+            <div style="font-size: 7pt; color: #8a8d91; margin-top: 5px;">امسح للتحقق</div>
+        </div>
+    </footer>
+
+    <p class="electronic-note">
+        نسخة إلكترونية تم إنشاؤها عبر الموقع الرسمي لجمعية حراء — هذه الوثيقة لا تحل محل الوثائق الرسمية
+    </p>
+</body>
+
+</html>
